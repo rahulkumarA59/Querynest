@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Querynest</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.4/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jwt-decode/build/jwt-decode.min.js"></script>
+  <style>
+    /* General Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    :root {
+      --bg-color: #f5f7fa;
+      --text-color: #333;
+      --card-bg: #fff;
+      --primary-color: #007BFF;
+      --secondary-color: #004080;
+      --accent-color: #ff6b6b;
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #1a1a1a;
+      --text-color: #f5f7fa;
+      --card-bg: #2d2d2d;
+      --primary-color: #0066cc;
+      --secondary-color: #004080;
+    }
+
+    /* Header Styling */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+      color: #fff;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-left .icon {
+      font-size: 24px;
+      color: #fff;
+      transition: transform 0.3s ease;
+    }
+
+    .header-left .icon:hover {
+      transform: scale(1.1);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .header-right a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 16px;
+      padding: 10px 15px;
+      border-radius: 5px;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+    .header-right a:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .header-right a i {
+      margin-right: 5px;
+    }
+
+    /* Notification Bell */
+    .notification-bell {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .notification-bell .badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--accent-color);
+      color: #fff;
+      border-radius: 50%;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    /* Page Container */
+    .page {
+      margin-top: 80px;
+      padding: 20px;
+    }
+
+    /* Card Styling */
+    .card-form {
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      max-width: 500px;
+      margin: 0 auto;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-form h2 {
+      color: var(--primary-color);
+      font-size: 28px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .card-form label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      display: block;
+      color: var(--text-color);
+    }
+
+    .card-form input,
+    .card-form select,
+    .card-form textarea {
+      width: 100%;
+      padding: 10px 15px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+
+    .card-form input:focus,
+    .card-form select:focus,
+    .card-form textarea:focus {
+      border-color: var(--primary-color);
+      outline: none;
+    }
+
+    .card-form button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--primary-color);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .card-form button:hover {
+      background-color: var(--secondary-color);
+      transform: translateY(-2px);
+    }
+
+    /* Main Complaint Page */
+    .main-complaint-page {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .main-complaint-page h2 {
+      color: var(--primary-color);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .complaint-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .complaint-table th,
+    .complaint-table td {
+      border: 1px solid #ddd;
+      padding: 15px;
+      text-align: left;
+    }
+
+    .complaint-table th {
+      background-color: var(--card-bg);
+      font-weight: 600;
+      color: var(--text-color);
+    }
+
+    .complaint-table td img {
+      width: 100px;
+      height: auto;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    /* Admin Panel */
+    .admin-panel {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .admin-panel h2 {
+      color: var(--primary-color);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    /* Search and Filter */
+    .search-filter {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-filter input,
+    .search-filter select {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 10px;
+      }
+
+      .header-left,
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .header-right {
+        margin-top: 10px;
+      }
+
+      .header-right a {
+        font-size: 14px;
+        padding: 5px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-left">
+      <i class="fas fa-bug icon"></i>
+      <span>Complaint Management System</span>
+    </div>
+    <div class="header-right">
+      <a href="#" onclick="showPage('helpPage')"><i class="fas fa-question-circle"></i> Help</a>
+      <a href="#" onclick="showPage('loginPage')"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+      <a href="#" onclick="showPage('complaintTypePage')"><i class="fas fa-exclamation-circle"></i> Complaint</a>
+      <div class="notification-bell" onclick="showNotifications()">
+        <i class="fas fa-bell"></i>
+        <span class="badge" id="notificationCount">0</span>
+      </div>
+      <button id="themeToggle" class="btn btn-outline-light">
+        <i class="fas fa-moon"></i> Dark Mode
+      </button>
+    </div>
+  </div>
+
+  <!-- Sign-In Page -->
+  <div id="loginPage" class="page">
+    <div class="card-form">
+      <h2>Sign In</h2>
+      <label for="user-role">Select Role:</label>
+      <select id="user-role" required>
+        <option value="" disabled selected>Select your role</option>
+        <option value="student">Student</option>
+        <option value="faculty">Faculty</option>
+        <option value="parent">Parent</option>
+        <option value="admin">Admin</option>
+      </select>
+      <label for="password">Password:</label>
+      <input type="password" id="password" placeholder="Enter password" required />
+      <button onclick="authenticateUser()">Sign In</button>
+      <p><a href="#" onclick="showPage('resetPasswordPage')">Forgot Password?</a></p>
+    </div>
+  </div>
+
+  <!-- Password Reset Page -->
+  <div id="resetPasswordPage" class="page" style="display: none;">
+    <div class="card-form">
+      <h2>Reset Password</h2>
+      <label for="reset-email">Email:</label>
+      <input type="email" id="reset-email" placeholder="Enter your email" required />
+      <button onclick="resetPassword()">Reset Password</button>
+    </div>
+  </div>
+
+  <!-- Complaint Type Page -->
+  <div id="complaintTypePage" class="page" style="display: none;">
+    <div class="card-form">
+      <h2>Select Complaint Type</h2>
+      <button onclick="openForm('student')">Student</button>
+      <button onclick="openForm('faculty')">Faculty</button>
+      <button onclick="openForm('parent')">Parent</button>
+    </div>
+  </div>
+
+  <!-- Main Complaint Page -->
+  <div id="mainComplaintPage" class="page" style="display: none;">
+    <div class="main-complaint-page">
+      <h2>All Submitted Complaints</h2>
+      <div class="search-filter">
+        <input type="text" id="searchInput" placeholder="Search complaints..." />
+        <select id="filterSelect">
+          <option value="all">All</option>
+          <option value="student">Student</option>
+          <option value="faculty">Faculty</option>
+          <option value="parent">Parent</option>
+        </select>
+      </div>
+      <table class="complaint-table">
+        <thead>
+          <tr>
+            <th>User Type</th>
+            <th>Name</th>
+            <th>Problem Type</th>
+            <th>Description</th>
+            <th>Image</th>
+          </tr>
+        </thead>
+        <tbody id="complaintTableBody">
+          <!-- Rows will be dynamically added here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="adminPage" class="page" style="display: none;">
+    <div class="admin-panel">
+      <h2>Admin Panel</h2>
+      <table class="complaint-table">
+        <thead>
+          <tr>
+            <th>User Type</th>
+            <th>Name</th>
+            <th>Problem Type</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminComplaintTableBody">
+          <!-- Rows will be dynamically added here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Help Page -->
+  <div id="helpPage" class="page" style="display: none;">
+    <div class="help-page">
+      <h2>Help & Support</h2>
+      <p>Welcome to the Help section. Here are some frequently asked questions and contact details:</p>
+      <ul>
+        <li><a href="#">How to submit a complaint?</a></li>
+        <li><a href="#">How to check the status of my complaint?</a></li>
+        <li><a href="#">Contact support: support@querynest.com</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Chart Page -->
+  <div id="chartPage" class="page" style="display: none;">
+    <div class="chart-page">
+      <h2>Complaint Statistics</h2>
+      <canvas id="complaintChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    let problems = [];
+    const rolePasswords = {
+      student: "student123",
+      faculty: "faculty123",
+      parent: "parent123",
+      admin: "admin123"
+    };
+
+    // Load complaints from localStorage
+    function loadComplaintsFromStorage() {
+      const storedComplaints = localStorage.getItem("complaints");
+      if (storedComplaints) {
+        problems = JSON.parse(storedComplaints);
+      }
+    }
+
+    // Save complaints to localStorage
+    function saveComplaints() {
+      localStorage.setItem("complaints", JSON.stringify(problems));
+    }
+
+    // Hide all pages
+    function hideAllPages() {
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("complaintTypePage").style.display = "none";
+      document.getElementById("mainComplaintPage").style.display = "none";
+      document.getElementById("adminPage").style.display = "none";
+      document.getElementById("helpPage").style.display = "none";
+      document.getElementById("chartPage").style.display = "none";
+    }
+
+    // Show the requested page
+    function showPage(pageId) {
+      hideAllPages();
+      document.getElementById(pageId).style.display = "block";
+      if (pageId === "mainComplaintPage") {
+        loadComplaints();
+      } else if (pageId === "adminPage") {
+        loadAdminComplaints();
+      } else if (pageId === "chartPage") {
+        loadChart();
+      }
+    }
+
+    // Authenticate user
+    function authenticateUser() {
+      const role = document.getElementById("user-role").value;
+      const password = document.getElementById("password").value;
+      if (rolePasswords[role] === password) {
+        if (role === "admin") {
+          showPage("adminPage");
+        } else {
+          showPage("complaintTypePage");
+        }
+      } else {
+        alert("Invalid password for the selected role.");
+      }
+    }
+
+    // Open the respective form page
+    function openForm(type) {
+      if (type === "student") {
+        submitComplaint("Student");
+      } else if (type === "faculty") {
+        submitComplaint("Faculty");
+      } else if (type === "parent") {
+        submitComplaint("Parent");
+      }
+    }
+
+    // Submit a complaint
+    function submitComplaint(userType) {
+      const name = prompt(`Enter your name (${userType}):`);
+      const problemType = prompt("Enter problem type:");
+      const description = prompt("Enter problem description:");
+      const image = "https://via.placeholder.com/100"; // Placeholder image
+
+      if (name && problemType && description) {
+        problems.push({
+          userType: userType,
+          name: name,
+          problemType: problemType,
+          description: description,
+          image: image,
+          status: "Pending"
+        });
+        saveComplaints();
+        alert("Complaint submitted successfully!");
+        sendEmailNotification(name, problemType); // Simulate email notification
+        showPage("mainComplaintPage");
+      } else {
+        alert("All fields are required to submit a complaint.");
+      }
+    }
+
+    // Simulate email notification
+    function sendEmailNotification(name, problemType) {
+      alert(`Email sent to admin: New complaint submitted by ${name}. Problem Type: ${problemType}`);
+    }
+
+    // Load complaints into the table
+    function loadComplaints() {
+      const complaintTableBody = document.getElementById("complaintTableBody");
+      complaintTableBody.innerHTML = "";
+
+      problems.forEach((problem) => {
+        const row = `
+          <tr>
+            <td>${problem.userType}</td>
+            <td>${problem.name}</td>
+            <td>${problem.problemType}</td>
+            <td>${problem.description}</td>
+            <td><img src="${problem.image}" alt="Complaint Image" /></td>
+          </tr>
+        `;
+        complaintTableBody.innerHTML += row;
+      });
+    }
+
+    // Load complaints for admin
+    function loadAdminComplaints() {
+      const adminTableBody = document.getElementById("adminComplaintTableBody");
+      adminTableBody.innerHTML = "";
+
+      problems.forEach((problem, index) => {
+        const row = `
+          <tr>
+            <td>${problem.userType}</td>
+            <td>${problem.name}</td>
+            <td>${problem.problemType}</td>
+            <td>${problem.description}</td>
+            <td>${problem.status}</td>
+            <td>
+              <button onclick="markResolved(${index})">Mark Resolved</button>
+              <button onclick="deleteComplaint(${index})">Delete</button>
+            </td>
+          </tr>
+        `;
+        adminTableBody.innerHTML += row;
+      });
+    }
+
+    // Mark complaint as resolved
+    function markResolved(index) {
+      problems[index].status = "Resolved";
+      saveComplaints();
+      loadAdminComplaints();
+    }
+
+    // Delete complaint
+    function deleteComplaint(index) {
+      problems.splice(index, 1);
+      saveComplaints();
+      loadAdminComplaints();
+    }
+
+    // Dark Mode Toggle
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+      document.body.dataset.theme = document.body.dataset.theme === "dark" ? "light" : "dark";
+      themeToggle.innerHTML = document.body.dataset.theme === "dark" ? '<i class="fas fa-sun"></i> Light Mode' : '<i class="fas fa-moon"></i> Dark Mode';
+    });
+
+    // Search and Filter Functionality
+    document.getElementById("searchInput").addEventListener("input", filterComplaints);
+    document.getElementById("filterSelect").addEventListener("change", filterComplaints);
+
+    function filterComplaints() {
+      const searchText = document.getElementById("searchInput").value.toLowerCase();
+      const filterType = document.getElementById("filterSelect").value;
+
+      const filteredComplaints = problems.filter((problem) => {
+        const matchesSearch = problem.name.toLowerCase().includes(searchText) ||
+          problem.problemType.toLowerCase().includes(searchText) ||
+          problem.description.toLowerCase().includes(searchText);
+        const matchesFilter = filterType === "all" || problem.userType.toLowerCase() === filterType;
+        return matchesSearch && matchesFilter;
+      });
+
+      loadComplaints(filteredComplaints);
+    }
+
+    // Load Chart
+    function loadChart() {
+      const ctx = document.getElementById("complaintChart").getContext("2d");
+      const complaintChart = new Chart(ctx, {
+        type: "pie",
+        data: {
+          labels: ["Student", "Faculty", "Parent"],
+          datasets: [{
+            data: [
+              problems.filter((p) => p.userType === "Student").length,
+              problems.filter((p) => p.userType === "Faculty").length,
+              problems.filter((p) => p.userType === "Parent").length,
+            ],
+            backgroundColor: ["#007BFF", "#28a745", "#dc3545"],
+          }],
+        },
+      });
+    }
+
+    // Load complaints from localStorage on page load
+    loadComplaintsFromStorage();
+  </script>
+</body>
+</html>
